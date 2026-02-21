@@ -1,0 +1,573 @@
+================================================================================
+                         VANTAFIT - PLAN DE DESARROLLO
+================================================================================
+
+Aplicación de seguimiento de entrenamientos con rutinas Push/Pull/Piernas
+
+================================================================================
+                              FASE 0: SETUP INICIAL
+                              Duración estimada: 1 día
+================================================================================
+
+□ Tarea 0.1 - Crear proyecto Next.js 16
+  - Comando: npx create-next-app@latest . --typescript --tailwind --eslint --app --turbopack
+  - Integrar MUI (Material UI) con tema dark
+  - Configurar estructura de carpetas
+
+□ Tarea 0.2 - Configurar PostgreSQL
+  - Crear base de datos "vantafit"
+  - Configurar .env.local con credenciales
+  - Crear archivo lib/db.ts con pool de conexiones
+
+□ Tarea 0.3 - Ejecutar scripts de base de datos
+  - Crear /baseDatos/01_tables.sql
+  - Crear /baseDatos/02_functions.sql  
+  - Crear /baseDatos/03_seed.sql
+  - Ejecutar en orden
+
+================================================================================
+                         FASE 1: AUTENTICACIÓN
+                         Duración estimada: 1-2 días
+================================================================================
+
+□ Tarea 1.1 - Configurar NextAuth
+  - Instalar: npm install next-auth @auth/pg-adapter pg
+  - Crear app/api/auth/[...nextauth]/route.ts
+  - Configurar providers: Google + Credentials
+  - Estrategia JWT
+
+□ Tarea 1.2 - Crear página de Login
+  - Crear app/login/page.tsx
+  - Diseño dark minimalista
+  - Botones de login Google y formulario email/password
+
+□ Tarea 1.3 - Proteger rutas con Middleware
+  - Crear middleware.ts en raíz
+  - Proteger rutas /dashboard, /rutina, /historial
+  - Redireccionar a /login si no autenticado
+
+□ Tarea 1.4 - Sincronización de usuarios
+  - Crear tabla users en PostgreSQL
+  - Sincronizar desde NextAuth callbacks
+
+================================================================================
+                         FASE 2: LAYOUT Y NAVEGACIÓN
+                         Duración estimada: 1 día
+================================================================================
+
+□ Tarea 2.1 - Crear Layout principal
+  - Crear app/layout.tsx con tema MUI dark
+  - Fondo negro (#000), surface (#111)
+  - Configurar fuentes con next/font
+
+□ Tarea 2.2 - Crear Sidebar
+  - Crear components/Sidebar.tsx
+  - Links: Dashboard, Entrenar, Historial
+  - Mostrar info del usuario
+  - Botón de logout
+
+□ Tarea 2.3 - Crear layout del dashboard
+  - Crear app/(dashboard)/layout.tsx
+  - Integrar Sidebar
+  - Contenido centrado max-width 900px
+
+================================================================================
+                         FASE 3: GESTIÓN DE RUTINAS
+                         Duración estimada: 2 días
+================================================================================
+
+□ Tarea 3.1 - Crear servicios de rutinas
+  - Crear lib/services/rutinaService.ts
+  - Funciones: getRutinas, getRutinaById, createRutina
+
+□ Tarea 3.2 - Crear Dashboard principal
+  - Crear app/(dashboard)/dashboard/page.tsx
+  - Cards para seleccionar rutina (Push, Pull, Piernas)
+  - Mostrar última sesión de cada rutina
+  - Server Component con async data fetching
+
+□ Tarea 3.3 - Crear componente RoutineCard
+  - Crear components/RoutineCard.tsx
+  - Mostrar nombre, última fecha, peso alcanzado
+  - Botón "Iniciar entrenamiento"
+
+□ Tarea 3.4 - Configuración de ejercicios por rutina
+  - Si primera vez: mostrar selección de ejercicios
+  - Guardar en routine_exercises
+  - Permitir agregar ejercicios personalizados
+
+================================================================================
+                         FASE 4: SESIONES DE ENTRENAMIENTO
+                         Duración estimada: 2-3 días
+================================================================================
+
+□ Tarea 4.1 - Crear servicios de ejercicios y sets
+  - Crear lib/services/ejercicioService.ts
+  - Crear lib/services/setService.ts
+  - Implementar stored procedures
+
+□ Tarea 4.2 - Crear página de entrenamiento
+  - Crear app/(dashboard)/rutina/[id]/page.tsx
+  - IMPORTANTE: usar async params (Next.js 16)
+  - Listar ejercicios de la rutina
+
+□ Tarea 4.3 - Crear componente SetInput
+  - Crear components/SetInput.tsx (Client Component)
+  - Campos: reps, weight, rpe, notes
+  - Mostrar último peso realizado como referencia
+  - Botón agregar set dinámicamente
+
+□ Tarea 4.4 - Implementar Server Actions para sets
+  - Crear app/actions/sets.ts
+  - Guardar sets en tiempo real
+  - Usar revalidatePath para actualizar UI
+
+□ Tarea 4.5 - Crear/Cerrar sesión de entrenamiento
+  - Crear sesión al iniciar entrenamiento
+  - Botón finalizar sesión
+  - Guardar fecha y resumen
+
+================================================================================
+                         FASE 5: HISTORIAL Y GRÁFICOS
+                         Duración estimada: 2 días
+================================================================================
+
+□ Tarea 5.1 - Crear servicio de métricas
+  - Crear lib/services/metricasService.ts
+  - Implementar sp_get_exercise_progress
+  - Implementar sp_get_weekly_volume_by_muscle
+
+□ Tarea 5.2 - Crear página de historial
+  - Crear app/(dashboard)/historial/page.tsx
+  - Selector de ejercicio (dropdown)
+  - Integrar Recharts
+
+□ Tarea 5.3 - Crear gráfico de progreso
+  - Crear components/ProgressChart.tsx
+  - LineChart con Recharts
+  - Línea 1: peso máximo por sesión
+  - Línea 2: volumen total (reps × weight)
+
+□ Tarea 5.4 - Gráfico de volumen semanal
+  - BarChart por grupo muscular
+  - Datos de la última semana
+
+================================================================================
+                         FASE 6: OPTIMIZACIÓN Y DEPLOY
+                         Duración estimada: 1-2 días
+================================================================================
+
+□ Tarea 6.1 - Optimizar rendimiento
+  - Usar `use cache` para componentes de datos estáticos
+  - Implementar loading.tsx y error.tsx
+  - Agregar Suspense boundaries
+
+□ Tarea 6.2 - Testing básico
+  - Verificar flujo completo de usuario
+  - Probar multiusuario
+  - Validar que cada usuario solo ve sus datos
+
+□ Tarea 6.3 - Preparar para producción
+  - Configurar variables de entorno
+  - Optimizar bundle con análisis
+  - Configurar next.config.js
+
+□ Tarea 6.4 - Deploy
+  - Desplegar en Vercel o servidor propio
+  - Configurar base de datos en producción
+  - Verificar conexión y variables
+
+================================================================================
+                         ORDEN DE DEPENDENCIAS
+================================================================================
+
+FASE 0 ──► FASE 1 ──► FASE 2 ──► FASE 3 ──► FASE 4 ──► FASE 5 ──► FASE 6
+(Setup)    (Auth)     (Layout)   (Rutinas)  (Entreno)  (Gráficos) (Deploy)
+
+Notas:
+- Las fases 3, 4 y 5 pueden tener algo de trabajo paralelo
+- La base de datos debe estar lista antes de Fase 1
+- Los componentes UI pueden desarrollarse en paralelo a los servicios
+
+================================================================================
+                         TIEMPO TOTAL ESTIMADO
+================================================================================
+
+- Fase 0: 1 día
+- Fase 1: 1-2 días  
+- Fase 2: 1 día
+- Fase 3: 2 días
+- Fase 4: 2-3 días
+- Fase 5: 2 días
+- Fase 6: 1-2 días
+
+TOTAL: 10-13 días de desarrollo
+
+================================================================================
+================================================================================
+                    ESPECIFICACIONES TÉCNICAS DETALLADAS
+================================================================================
+================================================================================
+
+# 1. Arquitectura General
+
+## Stack
+
+* Next.js 16 – App Router + Turbopack (default)
+* NextAuth (Google + Credentials, JWT strategy)
+* node-postgres (pg)
+* PostgreSQL
+* MUI (Material UI)
+* Recharts
+* Monolito (API Routes dentro de Next)
+* Estilo dark minimalista tipo Vercel/X
+* React 19.2 (incluido con Next.js 16)
+* TypeScript con async params/searchParams
+
+---
+
+# 2. Estructura de Carpetas
+
+```
+/app
+  /login
+  /dashboard
+  /rutina
+  /historial
+  /api
+     /auth
+     /rutinas
+     /ejercicios
+     /sets
+     /metricas
+
+/components
+  Sidebar.tsx
+  RoutineCard.tsx
+  ExerciseCard.tsx
+  SetInput.tsx
+  ProgressChart.tsx
+
+/lib
+  db.ts
+  auth.ts
+  services/
+     rutinaService.ts
+     ejercicioService.ts
+     setService.ts
+     metricasService.ts
+
+/baseDatos
+  01_tables.sql
+  02_functions.sql
+  03_seed.sql
+```
+
+---
+
+# 3. Modelo de Base de Datos
+
+## Tablas principales
+
+### users
+
+* id (uuid)
+* email
+* name
+* created_at
+
+(NextAuth sincroniza usuario)
+
+---
+
+### muscle_groups
+
+* id
+* name
+  (Pecho, Espalda, Bíceps, Tríceps, Hombro, Pierna)
+
+---
+
+### routines
+
+* id
+* user_id (nullable → si es predefinida)
+* name (Push, Pull, Pierna)
+* is_default (boolean)
+
+---
+
+### exercises
+
+* id
+* muscle_group_id
+* name
+* is_default (boolean)
+* created_by_user_id (nullable)
+
+---
+
+### routine_exercises
+
+* id
+* routine_id
+* exercise_id
+* order_index
+
+---
+
+### workout_sessions
+
+* id
+* user_id
+* routine_id
+* date
+
+---
+
+### sets
+
+* id
+* session_id
+* exercise_id
+* reps
+* weight
+* rpe
+* notes
+* created_at
+
+---
+
+# 4. Stored Procedures
+
+## 1. Crear sesión
+
+```
+sp_create_workout_session(user_id, routine_id)
+```
+
+## 2. Guardar set
+
+```
+sp_save_set(session_id, exercise_id, reps, weight, rpe, notes)
+```
+
+## 3. Obtener último entrenamiento por rutina
+
+```
+sp_get_last_session(user_id, routine_id)
+```
+
+## 4. Obtener progreso histórico (línea simple)
+
+Devuelve:
+
+* fecha
+* max_weight
+* volumen_total (reps * weight)
+
+```
+sp_get_exercise_progress(user_id, exercise_id)
+```
+
+## 5. Volumen semanal por músculo
+
+```
+sp_get_weekly_volume_by_muscle(user_id)
+```
+
+---
+
+# 5. Flujo UX
+
+## 1. Login
+
+* NextAuth
+* Google o email/password
+* JWT
+* Middleware protege dashboard
+
+---
+
+## 2. Dashboard Inicial
+
+Preguntas tipo cards:
+
+¿Qué grupo deseas entrenar?
+
+* Push
+* Pull
+* Piernas
+
+Si es primera vez:
+
+* Mostrar selección de ejercicios por músculo (cards MUI)
+* Guardar en routine_exercises
+
+Si ya existe:
+
+* Cargar configuración automáticamente
+
+Mostrar:
+
+* Última sesión
+* Últimos pesos
+* Botón: "Iniciar entrenamiento"
+
+---
+
+## 3. Pantalla de Entrenamiento
+
+Por ejercicio:
+
+* Campos dinámicos para sets
+* Botón agregar set
+* Mostrar último peso realizado
+* Guardar en tiempo real
+
+---
+
+## 4. Historial
+
+Pantalla con:
+
+* Select de ejercicio
+* Gráfico Recharts LineChart
+
+  * Línea 1: peso máximo por sesión
+  * Línea 2: volumen total
+* Última sesión resaltada
+
+---
+
+## 5. Métrica adicional
+
+Sección:
+
+Volumen semanal por músculo
+Gráfico tipo bar chart
+
+---
+
+# 6. Diseño UI
+
+* Fondo: negro profundo (#000)
+* Surface: gris muy oscuro (#111)
+* Texto blanco
+* Bordes sutiles
+* Tipografía limpia
+* Sidebar izquierda fija
+* Contenido centrado ancho máximo 900px
+
+---
+
+# 7. Seguridad
+
+* Middleware con getServerSession
+* Todas las queries requieren user_id
+* Nunca confiar en datos del cliente
+* Todas las SP validan usuario
+
+---
+
+# 8. Archivo db.ts
+
+* Pool con pg
+* Variables desde .env.local
+* Singleton pattern
+
+---
+
+# 9. Seed Inicial
+
+En `/baseDatos/03_seed.sql` incluir:
+
+Rutinas:
+
+* Push
+* Pull
+* Piernas
+
+Ejercicios ejemplo:
+
+Push:
+
+* Press banca
+* Press inclinado
+* Fondos
+* Elevaciones laterales
+* Extensión tríceps
+
+Pull:
+
+* Dominadas
+* Remo barra
+* Curl bíceps
+* Face pull
+
+Piernas:
+
+* Sentadilla
+* Prensa
+* Peso muerto
+* Curl femoral
+* Gemelos
+
+---
+
+# 10. Prompt Final Para IA Generadora
+
+Ahora te dejo el prompt profesional listo para usar:
+
+---
+
+Crea una aplicación completa en Next.js 16 usando App Router con Turbopack y arquitectura monolítica.
+
+Stack obligatorio:
+
+* NextAuth con Google + Credentials
+* JWT
+* PostgreSQL
+* node-postgres (sin ORM)
+* Stored Procedures
+* MUI
+* Recharts
+* Diseño minimalista oscuro tipo Vercel
+
+La aplicación debe:
+
+1. Tener autenticación segura.
+2. Manejar rutinas Push, Pull y Piernas.
+3. Permitir ejercicios predefinidos y personalizados.
+4. Guardar sesiones de entrenamiento.
+5. Registrar sets con:
+
+   * reps
+   * weight
+   * rpe
+   * notes
+6. Mostrar progreso histórico por ejercicio con gráfica lineal:
+
+   * peso máximo por sesión
+   * volumen total
+7. Mostrar volumen semanal por músculo.
+8. Implementar multiusuario donde cada usuario solo accede a sus datos.
+9. Incluir carpeta /baseDatos con:
+
+   * creación de tablas
+   * funciones
+   * stored procedures
+   * seed inicial
+10. Usar .env.local para conexión a base de datos.
+11. Aplicar separación en capa service para consumo de stored procedures.
+12. Proteger rutas mediante middleware.
+
+La UI debe tener:
+
+* Sidebar izquierda
+* Dashboard central
+* Cards para selección de rutinas
+* Formularios dinámicos para sets
+* Gráficos con Recharts
+
+
